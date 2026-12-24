@@ -137,10 +137,12 @@ back on saves the current state immediately. State changes are written to flash
 before commands are acknowledged; unchanged commands and animation frames do not
 cause writes. Frequent changing commands still cause flash wear.
 
-For integration **1.4.0**, install the update through HACS and restart Home
-Assistant. Update the client firmware to **1.4**, including its new
-`state_store.py` module, to use recovery and its configuration switch. Preserve
-the Pico's existing `config.json` and any generated `state.json`.
+For integration **1.4.0**, first update the client firmware to **1.4**, including
+its new `state_store.py` module, and wait for the Pico to reconnect to WiFi.
+Preserve the Pico's existing `config.json` and any generated `state.json`.
+Then install the integration update through HACS and restart Home Assistant.
+If Home Assistant was already restarted before the firmware update, reload the
+integration or restart Home Assistant again afterward so the switch is created.
 Older firmware continues to work but does not expose this switch.
 
 ### Automations

@@ -1,0 +1,153 @@
+{
+    "config": {
+        "flow_title": "{name}",
+        "step": {
+            "user": {
+                "title": "Add PicoW NeoPixel Device",
+                "description": "Devices on your network are normally discovered automatically via mDNS/Zeroconf. If your device wasn't discovered, enter its IP address and port manually below.",
+                "data": {
+                    "host": "IP Address",
+                    "port": "Port"
+                }
+            },
+            "zeroconf_confirm": {
+                "title": "Discovered PicoW NeoPixel",
+                "description": "Do you want to add the PicoW NeoPixel device **{name}** at `{host}` to Home Assistant?"
+            }
+        },
+        "error": {
+            "cannot_connect": "Failed to connect to the device. Please check the IP address and ensure the device is powered on.",
+            "timeout": "Connection timed out. Please check the device and network.",
+            "unknown": "An unexpected error occurred."
+        },
+        "abort": {
+            "already_configured": "This device is already configured.",
+            "cannot_connect": "Failed to connect to the discovered device."
+        }
+    },
+    "device_automation": {
+        "action_type": {
+            "turn_on": "Turn on",
+            "turn_off": "Turn off",
+            "set_brightness": "Set brightness",
+            "set_color": "Set color",
+            "set_effect": "Set effect",
+            "set_speed": "Set animation speed"
+        },
+        "extra_fields": {
+            "brightness": "Brightness",
+            "rgb_color": "Color",
+            "effect": "Effect",
+            "speed": "Animation Speed"
+        }
+    },
+    "entity": {
+        "switch": {
+            "restore_last_state": {
+                "name": "Restore last state after power loss"
+            }
+        },
+        "light": {
+            "neopixel": {
+                "state_attributes": {
+                    "effect": {
+                        "state": {
+                            "static": "Static",
+                            "rainbow": "🌈 Rainbow",
+                            "fade": "🌅 Fade",
+                            "chase": "🏃 Chase",
+                            "breathing": "💨 Breathing",
+                            "twinkle": "✨ Twinkle",
+                            "scanner": "🔎 Scanner",
+                            "strobe": "⚡ Strobe",
+                            "comet": "☄️ Comet",
+                            "chase_middle_out": "⇔ Chase Middle → Out",
+                            "chase_outside_in": "⇒ Chase Outside → In",
+                            "fill_middle_out": "◉ Fill Middle → Out",
+                            "fill_outside_in": "◎ Fill Outside → In",
+                            "unfill_middle_out": "○ Unfill Middle → Out",
+                            "unfill_outside_in": "◌ Unfill Outside → In",
+                            "transition_middle_out": "⇆ Transition Middle → Out",
+                            "transition_outside_in": "⇄ Transition Outside → In",
+                            "transition_fade": "🌟 Transition Fade",
+                            "progress_bar": "📊 Progress Bar"
+                        }
+                    }
+                }
+            }
+        },
+        "button": {
+            "play_effect_once": {
+                "name": "Play Effect Once"
+            }
+        },
+        "select": {
+            "one_shot_effect": {
+                "name": "One-Shot Effect",
+                "state": {
+                    "rainbow": "Rainbow",
+                    "fade": "Fade",
+                    "chase": "Chase",
+                    "breathing": "Breathing",
+                    "twinkle": "Twinkle",
+                    "scanner": "Scanner",
+                    "strobe": "Strobe",
+                    "comet": "Comet",
+                    "chase_middle_out": "Chase Middle Out",
+                    "chase_outside_in": "Chase Outside In",
+                    "fill_middle_out": "Fill Middle Out",
+                    "fill_outside_in": "Fill Outside In",
+                    "unfill_middle_out": "Unfill Middle Out",
+                    "unfill_outside_in": "Unfill Outside In",
+                    "transition_middle_out": "Transition Middle Out",
+                    "transition_outside_in": "Transition Outside In",
+                    "transition_fade": "Transition Fade",
+                    "progress_bar": "Progress Bar"
+                }
+            },
+            "transition_mode": {
+                "name": "Transition Mode",
+                "state": {
+                    "none": "None (Instant)",
+                    "transition_middle_out": "Middle Out",
+                    "transition_outside_in": "Outside In",
+                    "transition_fade": "Fade"
+                }
+            }
+        },
+        "number": {
+            "animation_speed": {
+                "name": "Animation Speed"
+            },
+            "progress": {
+                "name": "Progress"
+            }
+        },
+        "sensor": {
+            "estimated_current": {
+                "name": "Estimated Current"
+            },
+            "led_count": {
+                "name": "LED Count"
+            },
+            "free_memory": {
+                "name": "Free Memory"
+            },
+            "wifi_signal_percent": {
+                "name": "Wi-Fi Signal Strength"
+            },
+            "wifi_rssi": {
+                "name": "Wi-Fi RSSI"
+            },
+            "wifi_channel": {
+                "name": "Wi-Fi Channel"
+            },
+            "wifi_bssid": {
+                "name": "Wi-Fi BSSID"
+            },
+            "ip_address": {
+                "name": "IP Address"
+            }
+        }
+    }
+}
