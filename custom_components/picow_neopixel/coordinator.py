@@ -19,6 +19,25 @@ from .const import API_CONTROL, API_INFO, API_STATE, DEFAULT_ONE_SHOT_EFFECT, DE
 _LOGGER = logging.getLogger(__name__)
 
 
+def _validate_state(state: Any) -> dict[str, Any]:
+    """Reject incomplete light states rather than retaining stale UI fields."""
+    if not isinstance(state, dict):
+        raise UpdateFailed("Device returned invalid light state")
+    color = state.get("color")
+    brightness = state.get("brightness")
+    if (
+        type(state.get("is_on")) is not bool
+        or not isinstance(state.get("effect"), str)
+        or not isinstance(brightness, (int, float))
+        or isinstance(brightness, bool)
+        or not 0 <= brightness <= 100
+        or not isinstance(color, dict)
+        or any(type(color.get(channel)) is not int or not 0 <= color[channel] <= 255 for channel in ("r", "g", "b"))
+    ):
+        raise UpdateFailed("Device returned invalid light state")
+    return state
+
+
 class PicoWNeoPixelCoordinator(DataUpdateCoordinator):
     """Class to manage fetching data from the PicoW NeoPixel device."""
 
@@ -32,6 +51,7 @@ class PicoWNeoPixelCoordinator(DataUpdateCoordinator):
         self.one_shot_effect: str = DEFAULT_ONE_SHOT_EFFECT
         self.transition_mode: str = DEFAULT_TRANSITION_MODE
         self._device_info: dict[str, Any] | None = None
+        self._request_lock = asyncio.Lock()
 
         super().__init__(
             hass,
@@ -48,8 +68,9 @@ class PicoWNeoPixelCoordinator(DataUpdateCoordinator):
     async def _async_update_data(self) -> dict[str, Any]:
         """Update data via API."""
         try:
-            async with asyncio.timeout(10):
+            async with self._request_lock, asyncio.timeout(10):
                 state = await self._get_state()
+                self.update_interval = timedelta(seconds=1 if state.get("one_shot_active") else DEFAULT_SCAN_INTERVAL)
 
                 # Device info is static – only fetch once
                 if self._device_info is None:
@@ -80,7 +101,7 @@ class PicoWNeoPixelCoordinator(DataUpdateCoordinator):
         async with self.session.get(url) as response:
             if response.status != 200:
                 raise UpdateFailed(f"Device returned status {response.status}")
-            return await response.json()
+            return _validate_state(await response.json())
 
     async def _get_info(self) -> dict[str, Any]:
         """Get device info."""
@@ -95,40 +116,34 @@ class PicoWNeoPixelCoordinator(DataUpdateCoordinator):
         url = f"{self.base_url}{API_CONTROL}"
 
         try:
-            async with asyncio.timeout(10):
+            async with self._request_lock, asyncio.timeout(10):
                 async with self.session.post(
                     url,
                     json=command,
                     headers={"Content-Type": "application/json"},
                 ) as response:
                     if response.status != 200:
-                        error_text = await response.text()
-                        _LOGGER.error(
-                            "Command failed with status %s: %s",
-                            response.status,
-                            error_text
-                        )
                         raise UpdateFailed(f"Command failed: {response.status}")
 
                     result = await response.json()
-
-                    # Update coordinator data with new state
-                    if "state" in result:
-                        self.async_set_updated_data({
-                            "state": result["state"],
-                            "info": self.data.get("info", {}),
-                        })
+                    if not isinstance(result, dict) or result.get("success") is not True:
+                        raise UpdateFailed("Device did not confirm command")
+                    state = _validate_state(result.get("state"))
+                    self.update_interval = timedelta(seconds=1 if state.get("one_shot_active") else DEFAULT_SCAN_INTERVAL)
+                    self._available = True
+                    self.async_set_updated_data({
+                        "state": state,
+                        "info": self._device_info or (self.data or {}).get("info", {}),
+                    })
 
                     return result
-        except asyncio.TimeoutError as err:
-            _LOGGER.error("Timeout sending command to %s", self.host)
-            raise UpdateFailed("Timeout sending command") from err
-        except aiohttp.ClientError as err:
-            _LOGGER.error("Error sending command to %s: %s", self.host, err)
-            raise UpdateFailed(f"Error sending command: {err}") from err
-        except Exception as err:
-            _LOGGER.exception("Unexpected error sending command: %s", err)
-            raise UpdateFailed(f"Unexpected error: {err}") from err
+        except (asyncio.TimeoutError, aiohttp.ClientError, ValueError, UpdateFailed) as err:
+            self._available = False
+            error = err if isinstance(err, UpdateFailed) else UpdateFailed(f"Error sending command: {err}")
+            self.async_set_update_error(error)
+            if error is err:
+                raise
+            raise error from err
 
     async def async_play_once(
         self,
