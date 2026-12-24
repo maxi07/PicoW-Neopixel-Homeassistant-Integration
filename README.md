@@ -145,6 +145,27 @@ If Home Assistant was already restarted before the firmware update, reload the
 integration or restart Home Assistant again afterward so the switch is created.
 Older firmware continues to work but does not expose this switch.
 
+### State accuracy
+
+The Pico is the source of truth. Light controls update Home Assistant only after
+the device acknowledges its resulting state; failed or invalid responses mark
+the device unavailable rather than displaying an unconfirmed color or power
+change. Polling and control requests are serialized so an older poll cannot
+overwrite a newer command result. Reloading the integration reads the restored
+state from the Pico instead of restoring a separate Home Assistant light state.
+
+Update both firmware and integration for accurate effect colors, including
+previously saved states. The firmware now reports active one-shot effects rather
+than hiding them behind the saved recovery state. Transitions show the confirmed
+effect and its target color without rewriting device responses to a guessed final
+state. RGB represents the configured base/target color, not every pixel or
+animation frame of a multicolor effect.
+
+Normal polling detects external changes and reconnects every 10 seconds.
+While a one-shot is active, polling runs every second to detect completion and
+restore the normal display promptly. Changes are therefore confirmed snapshots,
+not a real-time video of the strip.
+
 ### Automations
 
 Automations can be configured, and the device exposes actions such as setting the brightness, color, or starting an effect.
