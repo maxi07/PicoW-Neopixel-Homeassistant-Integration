@@ -32,6 +32,7 @@ This integration is the **Home Assistant side** of the project. It talks to a Ra
 - **Reliable Connection**: Automatic reconnection handling and error recovery
 - **Device Information**: View device details including IP, MAC address, and LED count
 - **Easy Setup**: One-click setup for discovered devices, with manual IP fallback
+- **Power-loss Recovery**: A device-backed configuration switch restores the last LED state after WiFi connects
 
 ## 📋 Requirements
 
@@ -117,6 +118,30 @@ The integration supports 8 built-in effects:
 - **Twinkle**: Random sparkle effect
 - **Scanner**: Knight Rider style
 - **Strobe**: Strobe light effect
+
+### Restore state after power loss
+
+With current firmware, the device's configuration entities include **Restore last
+state after power loss** (German: **Letzten Zustand vor Stromverlust
+wiederherstellen**). It is enabled by default and stored on the Pico itself.
+Recovery does not require Home Assistant to be running.
+
+The Pico first connects to WiFi with the existing blue animation, then restores
+power (including off), color, brightness, continuous effect, speed and progress
+without showing white first. Continuous effects restart; temporary one-shot
+effects restore their underlying normal state rather than replaying.
+Completed fill/transition and unfill effects retain their resulting state.
+
+Switching recovery off keeps the previous white startup behavior. Switching it
+back on saves the current state immediately. State changes are written to flash
+before commands are acknowledged; unchanged commands and animation frames do not
+cause writes. Frequent changing commands still cause flash wear.
+
+For integration **1.4.0**, install the update through HACS and restart Home
+Assistant. Update the client firmware to **1.4**, including its new
+`state_store.py` module, to use recovery and its configuration switch. Preserve
+the Pico's existing `config.json` and any generated `state.json`.
+Older firmware continues to work but does not expose this switch.
 
 ### Automations
 
@@ -224,7 +249,7 @@ The integration uses HTTP (not HTTPS) for simplicity. Since it operates on your 
 
 ## 🛠️ Technical Details
 
-- **Platform**: Light (plus select, button, number and sensor entities)
+- **Platform**: Light (plus select, button, number, sensor and configuration switch entities)
 - **Communication**: HTTP REST API
 - **Discovery Method**: Zeroconf / mDNS (`_picow-neopixel._tcp.local.`)
 - **Update Interval**: 10 seconds

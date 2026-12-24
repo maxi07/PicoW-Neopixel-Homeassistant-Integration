@@ -42,6 +42,11 @@
         }
     },
     "entity": {
+        "switch": {
+            "restore_last_state": {
+                "name": "Letzten Zustand vor Stromverlust wiederherstellen"
+            }
+        },
         "light": {
             "neopixel": {
                 "state_attributes": {
